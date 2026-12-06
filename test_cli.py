@@ -7,15 +7,15 @@ from pathlib import Path
 import pytest
 
 
-PROJECT_ROOT = Path(__file__).parent
+PROJECT_ROOT = Path(__file__).resolve().parent
 CLI_COMMAND = [sys.executable, str(PROJECT_ROOT / 'flight_planner.py')]
 
 
-def run_cli(*arguments):
-    """Run the CLI from the project directory and capture its result."""
+def run_cli(*arguments, cwd=PROJECT_ROOT):
+    """Run the CLI from the chosen working directory and capture its result."""
     return subprocess.run(
         [*CLI_COMMAND, *arguments],
-        cwd=PROJECT_ROOT,
+        cwd=cwd,
         capture_output=True,
         check=False,
         text=True,
@@ -31,6 +31,13 @@ def test_origin_options_create_flight_plan(origin_option):
     assert 'Christchurch to Wellington' in result.stdout
     assert result.stdout.strip().endswith('km')
     assert result.stderr == ''
+
+
+def test_cli_runs_from_another_directory(tmp_path):
+    result = run_cli('-o', 'NZCH', cwd=tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert 'Christchurch to Wellington' in result.stdout
 
 
 @pytest.mark.parametrize('units_option', ['-u', '--units'])

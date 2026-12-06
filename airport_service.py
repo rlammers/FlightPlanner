@@ -1,6 +1,8 @@
 """
 A service for providing airports
 """
+from pathlib import Path
+
 import pandas as pd
 
 from airport import Airport
@@ -13,8 +15,11 @@ class AirportService:
 
     airports = None
 
-    def __init__(self):
-        self.airports = self.read_airports_from_csv('airports.csv')
+    def __init__(self, csv_filename=None):
+        """Load the bundled data by default or use the caller's CSV path."""
+        if csv_filename is None:
+            csv_filename = Path(__file__).resolve().with_name('airports.csv')
+        self.airports = self.read_airports_from_csv(csv_filename)
 
     @classmethod
     def read_airports_from_csv(cls, csv_filename):

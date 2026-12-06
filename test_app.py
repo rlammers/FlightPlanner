@@ -1,11 +1,33 @@
 """Integration tests for the Bottle web application."""
 
 import json
+import subprocess
+import sys
+from pathlib import Path
 from wsgiref.util import setup_testing_defaults
 
 from bottle import default_app
 
 import app
+
+
+def test_app_imports_from_another_directory(tmp_path):
+    project_root = Path(__file__).resolve().parent
+    script = """\
+import sys
+sys.path.insert(0, sys.argv[1])
+import app
+assert app.AIRPORT_SERVICE.get_airport('NZCH') is not None
+"""
+    result = subprocess.run(
+        [sys.executable, '-c', script, str(project_root)],
+        cwd=tmp_path,
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
 
 
 def test_imported_app_serves_flight_schedule():
