@@ -1,7 +1,7 @@
 """
 This is a bottle app to run the airport and flight planner services
 """
-from bottle import route, run
+from bottle import abort, route, run
 
 from airport_service import AirportService
 from flight import Flight
@@ -15,7 +15,9 @@ def get_airport(icao):
     """
     Get an airport from the airport service by passing an ICAO code
     """
-    airport = AIRPORT_SERVICE.get_airport(icao)
+    airport = AIRPORT_SERVICE.get_airport(icao.upper())
+    if airport is None:
+        abort(404, 'Airport not found')
     return airport.to_geojson()
 
 
