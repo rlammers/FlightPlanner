@@ -67,7 +67,8 @@ Starts Bottle's development server at `http://localhost:8080`.
 
 #### API Endpoints
 
-- `GET /airports/<icao>` - Get an airport by ICAO code
+- `GET /airports/<icao>` - Get an airport by ICAO code (case-insensitive).
+  Unknown codes return `404 Not Found`.
 - `GET /flightschedule` - Get the airports and flight paths in the schedule
 - `GET /flightschedule/airports` - Get the schedule's airports
 - `GET /flightschedule/flights` - Get the schedule's flight paths
